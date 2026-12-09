@@ -103,7 +103,20 @@ _package_systemd() {
     "${pkgdir}/usr/lib/systemd/system/${pkgname}.target"
 }
 
+_remove_clamav_signature_provider() {
+  if [ -d /run/systemd/system ]; then
+    systemctl stop carbonio-clamav-signature-provider-sidecar.service &>/dev/null || :
+  fi
+  rm -f /etc/systemd/system/multi-user.target.wants/carbonio-clamav-signature-provider-sidecar.service
+  rm -f /etc/systemd/system/service-discover.target.wants/carbonio-clamav-signature-provider-sidecar.service
+  rm -f /etc/carbonio/clamav-signature-provider/service-discover/token
+  rmdir /etc/carbonio/clamav-signature-provider/service-discover &>/dev/null || :
+  rmdir /etc/carbonio/clamav-signature-provider &>/dev/null || :
+}
+
 _postinst() {
+  _remove_clamav_signature_provider
+
   # Create users and groups via systemd-sysusers
   systemd-sysusers /usr/lib/sysusers.d/carbonio-proxy.conf >/dev/null 2>&1 || :
   # Create directories and set ownership via tmpfiles.d
