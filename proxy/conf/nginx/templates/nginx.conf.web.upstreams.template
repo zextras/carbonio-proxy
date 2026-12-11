@@ -176,3 +176,8 @@ upstream carbonio-license
 {
     server 127.78.0.1:20015 fail_timeout=10s;
 }
+
+upstream videoserver
+{
+    server 127.78.0.1:20016 fail_timeout=10s;
+}
